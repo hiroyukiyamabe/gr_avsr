@@ -24,6 +24,10 @@ white-noise evals (NoiseX-92, held out from training). Full experimental log:
 | AVSR static | white 10 dB | **10.79** | 11.95 ⁽¹⁾ | at/better than paper ⁽³⁾ |
 | AVSR static | white 5 dB | **15.73** | 16.11 ⁽¹⁾ | matched |
 
+**Superseded for reporting (2026-11-22):** the noisy rows above are from
+unseeded evals. The same rows on one fixed-seed evaluation are in §2.5: ASR
+10 dB 26.14, 5 dB 43.22; AVSR static 10 dB 10.64, 5 dB 15.40. Verdicts unchanged.
+
 ⁽¹⁾ Paper's AVSR is 19,200 Hz-only; ours runs 16,000 Hz (see deviations, §5).
 ⁽²⁾ Adjustment via the paper's own ASR 16 k vs 19.2 k penalty (3.88 vs 3.34).
 ⁽³⁾ Direction consistent with the paper's ASR rows: 16 kHz is the more
@@ -162,6 +166,10 @@ settings as §2.1 (`eval_sweep.py`, `white_16k.wav`, fixed dataset). CSVs:
 `auto_avsr/exp/snr_sweep_rohan_{asr,vsr}_3448.csv`; combined plot (all four
 branches): `auto_avsr/exp/snr_sweep_white_8lvl_all.png`; log:
 `auto_avsr/exp/unimodal_sweep_8lvl.log`. AVSR columns are from §2.1.
+**Superseded for reporting (2026-11-22):** unseeded noise; the same table on
+one seed-0 evaluation is §2.5. The unseeded ASR CSV was renamed to
+`snr_sweep_rohan_asr_3448_unseeded_2026-10-22.csv`; `snr_sweep_rohan_asr_3448.csv`
+now holds the seeded run.
 
 | SNR (white) | ASR | VSR | AVSR static | AVSR gated | static − best single | ASR → AVSR static (rel.) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -618,6 +626,79 @@ the runs).**
 - ASR receives raw-length audio, while AVSR audio is cut to 640 × video frames before the transform. The seeded `AddNoise` crop offset and reference power depend on length, so ASR gets the same noise file, SNR rule and chunk spans but a different noise realisation inside the chunks. This is a near-identical input, not a bit-identical one.
 - "Holds clearly" and "placebo ≈ 0" were made operational as the rule above.
 - The occluder split is by image, not by category: the two halves share COCO categories.
+
+### 2.5 One seeded evaluation for every row (2026-11-22)
+
+**Why.** §1, §2.1 and §2.2 come from unseeded evals: each run drew its own
+noise crop, so their static and gated columns were scored on different noise,
+and the same condition carried up to three numbers (e.g. static 10 dB: 10.79
+in §1, 10.48 in §2.1, 10.64 in §2.3). This section puts every row on the
+**same fixed-seed evaluation** (`decode.noise_seed=0`). It supersedes the noisy
+rows of §1 and the absolute columns of §2.1/§2.2 for reporting; those tables
+are kept as the record of the earlier runs.
+
+**What was run.** Only the ASR arm is new: inference only, `rohan_asr_3448`
+`model_avg_10.pth` (sha256 `24f147ad…`), `eval_sweep.py`,
+`+experiment=rohan_asr_fixed`, 16 kHz, NoiseX-92 white (`white_16k.wav`),
+`decode.noise_seed=0`, eight levels. Eval logs `lightning_logs/version_82–89`
+(clean → −10 dB); all exit 0; logged `hparams.yaml` checked: checkpoint, fixed
+dataset root, `noise_seed: 0`, noise file and `snr_target` as intended, runs
+differ only in `snr_target`. CSV `auto_avsr/exp/snr_sweep_rohan_asr_3448.csv`
+(the 2026-10-22 unseeded CSV was renamed to
+`snr_sweep_rohan_asr_3448_unseeded_2026-10-22.csv`); log
+`auto_avsr/exp/asr_seeded_sweep_8lvl.log`. Static and gated are the §2.3 runs
+(seed 0, version_54–69), not re-run: the seeded eval is deterministic, so a
+re-run would reproduce them. VSR receives no audio, so it is unchanged.
+**Sanity check:** ASR clean reproduces the unseeded value bit-for-bit
+(0.0387432835996151).
+
+**Input identity.** Static and gated see bit-identical noisy audio (§2.3,
+SHA-1 per utterance). ASR gets the same noise file, seed and SNR rule but raw-
+length audio, while AVSR audio is cut to 640 × video frames first; the crop
+offset and reference power depend on length, so ASR's noise realisation
+differs slightly (near-identical, not bit-identical; same caveat as §2.4).
+
+| SNR (white) | ASR | VSR | AVSR static | AVSR gated | Δ gated − static ⁽ᵃ⁾ | 95 % CI ⁽ᵃ⁾ | gate_w_audio (gated) ⁽ᵇ⁾ | ASR (unseeded, §2.2) |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| clean | 3.87 | 26.36 | 3.13 | 3.52 | +0.39 | [+0.09, +0.69] | 0.537 | 3.87 |
+| 20 dB | 9.76 | 26.36 | 5.46 | 5.36 | −0.10 | [−0.52, +0.34] | 0.538 | 9.78 |
+| 15 dB | 15.98 | 26.36 | 8.00 | 7.24 | −0.77 | [−1.25, −0.30] | 0.522 | 15.99 |
+| 10 dB | 26.14 | 26.36 | 10.64 | 10.40 | −0.24 | [−0.76, +0.29] | 0.489 | 26.01 |
+| 5 dB | 43.22 | 26.36 | 15.40 | 16.30 | +0.90 | [+0.25, +1.55] | 0.443 | 43.15 |
+| 0 dB | 73.81 | 26.36 | 23.19 | 24.11 | +0.92 | [+0.08, +1.73] | 0.392 | 73.89 |
+| −5 dB | 91.07 | 26.36 | 30.11 | 30.13 | +0.02 | [−0.73, +0.78] | 0.359 | 91.36 |
+| −10 dB | 95.49 | 26.36 | 32.85 | 32.21 | −0.64 | [−1.44, +0.15] | 0.346 | 95.60 |
+
+⁽ᵃ⁾ From §2.3 (paired bootstrap over utterances, B = 10,000). Δ is computed
+from unrounded CERs, so at 15 dB it reads −0.77 while the rounded columns
+give 7.24 − 8.00 = −0.76 (exact −0.765).
+⁽ᵇ⁾ Logged frame-weighted mean over the test set (as in §2.1), not the
+utterance mean of the §2.3 gate table (0.539, 0.539, 0.523, …).
+
+**Reproduction rows on the seeded eval** (replace §1's noisy rows when
+reporting): ASR white 10 dB **26.14** (paper 26.02), 5 dB **43.22** (paper
+40.13); AVSR static white 10 dB **10.64** (paper 11.95), 5 dB **15.40**
+(paper 16.11). Clean rows unchanged (ASR 3.87, VSR 26.36, AVSR static 3.13).
+Relative ASR → AVSR static gains: clean −19 %, 10 dB −59 %, 5 dB −64 % (same
+as §1 after rounding); 10 → 5 dB degradation AVSR +4.8 pt vs ASR +17.1 pt.
+
+**Findings.**
+
+1. **ASR moved by at most 0.28 pt** (−5 dB: 91.36 → 91.07) between the
+   unseeded and seeded draws; at 10 dB +0.14 (26.01 → 26.14). None of the
+   §2.2 findings change: ASR still crosses VSR at ~10 dB (26.14 vs 26.36),
+   fusion still beats both single modalities from clean to 0 dB (static −
+   best single: −0.74, −4.30, −7.98, −15.51, −10.96, −3.17), and below 0 dB
+   static is still worse than VSR (+3.75 at −5 dB, +6.49 at −10 dB; gated
+   +3.77 / +5.85).
+2. **Every row now comes from one evaluation**, and every Δ equals the
+   difference of its two columns (up to the 15 dB rounding note). Twin-gap
+   interpretation is unchanged from §2.3 finding 1: no consistent gated
+   benefit; clean +0.39 is below the 0.5 pt threshold and is not called a
+   static win despite its CI excluding 0.
+3. **Scope.** One noise seed and one training seed per arm. The CI covers
+   utterance sampling (each utterance has its own noise crop, so it absorbs
+   much of the noise-draw variation) but not training-seed variance.
 
 ## 3. VSR ablations (why the 26.4 vs 19.7 gap is the video data)
 

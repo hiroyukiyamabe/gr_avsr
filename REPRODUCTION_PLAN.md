@@ -748,6 +748,24 @@ foreach ($snr in 999999, 10, 5) {
       ```
       - Commit `cb5e3be`, clean tree. Corpus CER 6.47 % (95 % CI 6.25–6.69 %). The 300-sample utterances are identical to the 300 run.
       - The rare-mora share replicates (48 %). The frozen digits/Latin rule is ID-based and does not generalise. Details: RESULTS.md §6 and §6.1.
+- [x] Seeded ASR sweep so every reported row is one fixed-seed evaluation (2026-11-22, inference only).
+      Static/gated reuse the §2.3 seed-0 runs; VSR is noise-invariant. The old unseeded CSV was renamed first.
+      ```powershell
+      # from auto_avsr\, venv active
+      $env:PYTHONIOENCODING = "utf-8"
+      Rename-Item exp\snr_sweep_rohan_asr_3448.csv snr_sweep_rohan_asr_3448_unseeded_2026-10-22.csv
+      $log = "exp\asr_seeded_sweep_8lvl.log"; $exp = "rohan_asr_3448"
+      foreach ($snr in 999999, 20, 15, 10, 5, 0, -5, -10) {
+        "=== $(Get-Date -Format s) $exp snr=$snr ===" | Out-File -Append -Encoding utf8 $log
+        python eval_sweep.py +experiment=rohan_asr_fixed exp_dir=exp exp_name=$exp `
+          pretrained_model_path=exp/$exp/model_avg_10.pth transfer_frontend=false `
+          +data.num_workers=2 decode.snr_target=$snr decode.noise_seed=0 `
+          decode.noise_filename=../noise_datasets/white_16k.wav *>> $log
+        "=== exit $LASTEXITCODE ===" | Out-File -Append -Encoding utf8 $log
+      }
+      ```
+      - All 8 exit 0 (eval logs version_82–89, ~10 min each); hparams verified; clean bit-identical to the unseeded 3.87.
+      - Result: ASR 3.87 / 9.76 / 15.98 / 26.14 / 43.22 / 73.81 / 91.07 / 95.49 (clean → −10 dB), within 0.28 pt of the unseeded run. Full table: RESULTS.md §2.5.
 - [ ] Write up: reproduction table + static-vs-gated comparison
 
 ---
