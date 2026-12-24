@@ -255,6 +255,31 @@ General rules (all of §5.1's rules still apply):
   only (§5.1). This test is then repeated unchanged after chunk-wise training
   augmentation.
 
+#### Amendment 2026-12-18 (approved by Hiro): readout for the repeat
+
+Applies only to the repeat after chunk-wise training augmentation. Chunk counts, lengths,
+placement, corruption types, seeds and k = 2 are unchanged, so the repeat uses the same
+corrupted inputs as the 2026-10-23 runs.
+
+- **Primary measure:** the placebo-corrected per-utterance difference-in-differences,
+  d(condition) − d(placebo) on the same masks and frames, for dA (`audio_chunks`) and dV
+  (`video_chunks`).
+- **Rule:** each measure holds if the 95 % bootstrap CI of its median excludes 0 on the
+  expected side and ≥ 75 % of utterances have the expected sign. PASS needs both.
+- **The as-registered rule is still computed and reported beside it,** by the unmodified
+  code in `analyze_chunk_sweep.py`. The amended readout lives in
+  `analyze_chunk_sweep_amended.py`.
+- **Reason:** the placebo offset comes from uniform chunk placement against the clean gate's
+  speech/pause pattern (RESULTS.md §2.4), not from what the gate learns, so the registered
+  placebo criterion is expected to fail again whatever the gate does.
+- **Informed by the data:** the amended measure would pass on the 2026-10-23 runs (82 % /
+  93 % expected sign). Those runs remain FAIL. Only the repeat is confirmatory, and a PASS
+  there does not by itself show that augmentation changed the gate.
+- **Order:** this amendment must be committed before any augmented training run starts.
+- **Separate output directories:** write the repeat to a new chunk-sweep directory
+  (`+chunk_out_dir=...`). Never point `analyze_chunk_sweep.py` at a directory whose
+  `summary.md` should be kept, because it overwrites it.
+
 ## 6. Pseudo-labelling
 
 - Pseudo-labelling (ASR transcripts converted to Katakana) is part of the system and is

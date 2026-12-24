@@ -615,7 +615,7 @@ arms and conditions. It reads only the twins' `rows.csv` (n = 400).
 - **What it does not support:** a per-frame one.
 - **Why it failed:** the control failed, and for video so did the consistency criterion. The per-frame weight does change locally where corruption is applied (descriptive readouts 1–5), but the pre-registered test cannot certify that. Per CLAUDE.md §5.2 it is not re-scored with a different rule.
 - **What happens next:** CLAUDE.md requires the test to be repeated unchanged after chunk-wise training augmentation, and this result is that run's pre-augmentation baseline.
-- **Open caveat for the repeat:** the placebo offset comes from mask placement against the clean gate's speech/pause pattern, so it is expected to recur in the repeat regardless of what the gate learns. Whether to amend the rule before that run is an open decision. Nothing has been changed.
+- **Open caveat for the repeat:** the placebo offset comes from mask placement against the clean gate's speech/pause pattern, so it is expected to recur in the repeat regardless of what the gate learns. ~~Whether to amend the rule before that run is an open decision. Nothing has been changed.~~ (Decided 2026-12-18: for the repeat only, the placebo-corrected measure is primary and the as-registered rule is reported beside it; CLAUDE.md §5.2 amendment, `analyze_chunk_sweep_amended.py`. The verdict above is unchanged: FAIL.)
 - **The video response is not generalisation to an unseen corruption family** (added 2026-10-24). The train-time `AdaptiveTimeMask(10, 25)` zeroes up to 10 of every 25 video frames before `Normalize`, so blanked video frames are a training analogue of chunk corruption. dV therefore cannot be read as the gate generalising to a new kind of corruption. The eval types (white noise, blur, eval-half occluders) are still disjoint from time masking, so CLAUDE.md §4 holds.
 
 **Divergences from CLAUDE.md §5.2 (all recorded in the plan entry before
@@ -625,7 +625,7 @@ the runs).**
 - The dirty-tree check ignores untracked eval logs under `auto_avsr/lightning_logs/`, because each run writes one.
 - ASR receives raw-length audio, while AVSR audio is cut to 640 × video frames before the transform. The seeded `AddNoise` crop offset and reference power depend on length, so ASR gets the same noise file, SNR rule and chunk spans but a different noise realisation inside the chunks. This is a near-identical input, not a bit-identical one.
 - "Holds clearly" and "placebo ≈ 0" were made operational as the rule above.
-- The occluder split is by image, not by category: the two halves share COCO categories.
+- The occluder split is by image, not by category: the two halves share COCO categories. (Decided 2026-12-18: kept, as a documented limitation.) 15 category names occur in both halves, and 52 of the 64 eval occluders belong to one of them. No image is shared, but after training on the train half, robustness to the eval occluders is robustness to unseen *images*, not to unseen *object categories*.
 
 ### 2.5 One seeded evaluation for every row (2026-11-22)
 

@@ -48,6 +48,9 @@ chunk_condition:
 #   future training augmentation may use only: babble (datamodule/babble_noise.wav),
 #     occlusion with the "train" half of natocc_split.csv, Gaussian pixel noise.
 #     Never blur, never white noise, never an "eval" occluder.
+#   Limitation (kept by decision, 2026-12-18): natocc_split.csv splits by image,
+#     not by COCO category. 15 categories occur in both halves (52 of the 64
+#     eval occluders), so the eval occluders are unseen images, not unseen categories.
 chunk:
   n_chunks: [1, 3]        # chunks per stream per utterance, uniform integer (inclusive)
   chunk_frames: [10, 25]  # chunk length in 40 ms frames (0.4-1.0 s), uniform integer (inclusive)

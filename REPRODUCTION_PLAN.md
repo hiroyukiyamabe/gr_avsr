@@ -728,7 +728,7 @@ foreach ($snr in 999999, 10, 5) {
         - CER: gated is worse than static under audio_chunks (+0.88 [+0.33, +1.45]) and both_chunks (+0.95 [+0.35, +1.57]). The video_chunks and clean gaps are < 0.5 pt.
         - Part A: the §2.3 converging stretches are pauses. In speech, the weight follows the utterance's noise level, and ρ(w, segmental SNR) flips sign between 0 and 5 dB.
         - Full tables: RESULTS.md §2.4.
-      - **Open decision (not acted on):** CLAUDE.md repeats this test unchanged after chunk-wise training augmentation. The placebo offset comes from mask placement, not from the gate, so it is expected to recur. Any amendment, such as making the placebo-corrected measure primary or placing chunks so that edge coverage is uniform, would have to be committed before that repeat.
+      - ~~**Open decision (not acted on):**~~ **Decided 2026-12-18, see the amendment entry below.** CLAUDE.md repeats this test unchanged after chunk-wise training augmentation. The placebo offset comes from mask placement, not from the gate, so it is expected to recur. Any amendment, such as making the placebo-corrected measure primary or placing chunks so that edge coverage is uniform, would have to be committed before that repeat.
 - [x] Pseudo-label prototype, 300 ROHAN train utterances (2026-11-16, inference only, preliminary).
       ```powershell
       # from auto_avsr\, venv active, $env:PYTHONIOENCODING = "utf-8"
@@ -766,6 +766,26 @@ foreach ($snr in 999999, 10, 5) {
       ```
       - All 8 exit 0 (eval logs version_82–89, ~10 min each); hparams verified; clean bit-identical to the unseeded 3.87.
       - Result: ASR 3.87 / 9.76 / 15.98 / 26.14 / 43.22 / 73.81 / 91.07 / 95.49 (clean → −10 dB), within 0.28 pt of the unseeded run. Full table: RESULTS.md §2.5.
+- [x] Handover Decisions 1 and 2 (2026-12-18, approved by Hiro; no training, no new evaluation).
+      - **Decision 1, amended readout for the repeat of the strong-form test.** The placebo-corrected
+        per-utterance difference-in-differences becomes the primary measure, with the same CI and
+        ≥ 75 % share criteria and k = 2. The as-registered rule is still reported beside it. Corruption
+        settings are unchanged. Full text: CLAUDE.md §5.2, amendment.
+      - Reason: the placebo offset comes from mask placement against the clean gate's speech/pause
+        pattern (RESULTS.md §2.4), so it is expected to recur whatever the gate learns.
+      - The amendment was informed by the 2026-10-23 runs, on which the amended measure would pass
+        (82 % / 93 %). Those runs remain FAIL; only the repeat is confirmatory.
+      - New file `analyze_chunk_sweep_amended.py`; `analyze_chunk_sweep.py` is byte-identical (the new
+        script checks its SHA-256). Checked on the 2026-10-23 runs with output outside the repo: 198
+        integrity checks pass, every measure equals `summary.json`, registered verdict FAIL.
+      - **Must be committed before any augmented training starts.**
+      - **Decision 2, occluder split:** the by-image split is kept and documented as a limitation
+        (`configs/decode/default.yaml`, RESULTS.md §2.4).
+      - For the repeat, the new twins first need a clean seeded per-utterance run
+        (`eval_sweep_utt.py`, `decode.snr_target=999999`) and the new ASR/VSR arms a clean
+        `eval_sweep.py` row, because the integrity checks compare the placebo against them.
+      - Still open: Decision 3 (training-augmentation spec, Hiro writes it into CLAUDE.md) and
+        Decision 4 (PDF history purge, blocks nothing).
 - [ ] Write up: reproduction table + static-vs-gated comparison
 
 ---
