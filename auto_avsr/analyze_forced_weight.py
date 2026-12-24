@@ -52,32 +52,29 @@ RUNS = {
 }
 VERDICT_RUNS = ("R1", "R2", "R3")
 M_RUNS = {"R5": "R1", "R6": "R2"}  # M run -> the same arm's variant A run
-# Handover Task 5, variant M, applied per arm and only where A did not drop (otherwise
-# there is nothing for M to explain); any other combination gets no reading.
+# Handover Task 5 (updated handover, after 212a7df), variant M: read per arm and only
+# where A did not drop; any other combination gets no reading.
 M_READINGS = {
-    "m_drops": "M drops where A did not, so the zeroed input was the problem, not the missing information.",
-    "agree": "M and A agree, so first-order input statistics are not the cause, and the remaining "
-             "explanations are the video encoder and the downstream layers.",
+    "m_drops": 'M drops: the zeroed input was the problem, not the missing information.',
+    "both_no_change": 'A and M both show no clear change: first-order input statistics are not the cause. The remaining explanations are the video encoder and the downstream layers.',
+    "both_worse": 'A and M both worse: consistent with the −10 dB audio still carrying useful information.',
 }
-# Handover Task 5 reading table, in order; the first matching row applies. "no drop"
-# in the handover is read as "no clear change"; "*" = any verdict. A combination
-# that matches no row is reported as it is, without a reading.
+# Handover Task 5 reading table (updated handover, after 212a7df), texts verbatim, in
+# order; the first matching row applies. A tuple = any of these verdicts; "*" = any
+# verdict. A combination that matches no row is reported as it is, without a reading.
 READINGS = [
-    (("drop", "drop", "drop"),
-     "The layers after the gate can use video alone, and the gate can reach that state. "
-     "Consistent with gate training being the bottleneck; augmented training is the next test."),
-    (("drop", "drop", ("no clear change", "worse")),
-     "Removing audio helps, but the gate's own extreme (weights summing to 1, video at 2x) "
-     "does not. The parameterisation blocks the fix: consistent with the dual-scalar variant."),
-    (("drop", "no clear change", "*"),
-     "Fixed 50/50 fusion hurts at -10 dB, but the gated model's downstream layers cannot use "
-     "video alone. Report both; the training regime likely differs in effect between arms."),
-    (("no clear change", "no clear change", "*"),
-     "Undecided between unfamiliar input, a weaker AVSR video encoder, and the downstream "
-     "layers. Variant M narrows it."),
-    (("worse", "worse", "*"),
-     "Either the -10 dB audio still carries useful information, or zeroed audio is unfamiliar "
-     "input. Variant M separates the two. Do not describe this as \"leaning on audio\"."),
+    (('drop', 'drop', 'drop'),
+     'The layers after the gate can use video alone, and the gate can reach that state. Consistent with the gate’s learned policy being the bottleneck; augmented training is the next test.'),
+    (('drop', 'drop', ('no clear change', 'worse')),
+     'Removing audio helps, but the gate’s own extreme does not work as trained. Undecided between the sum-to-one design and the unfamiliar 2× video scale.'),
+    (('drop', 'no clear change', '*'),
+     'Fixed 50/50 fusion hurts at −10 dB. The gated arm is undecided between unfamiliar input, a weaker video encoder, and the downstream layers.'),
+    ((('no clear change', 'worse'), 'drop', '*'),
+     'The gated model’s later layers can use video alone. The static arm is undecided.'),
+    (('no clear change', 'no clear change', '*'),
+     'Undecided between unfamiliar input, a weaker AVSR video encoder, and the downstream layers. Variant M narrows it.'),
+    (('worse', 'worse', '*'),
+     'Either the −10 dB audio still carries useful information, or zeroed audio is unfamiliar input. Variant M helps separate the two. Do not describe this as “leaning on audio”.'),
 ]
 
 
@@ -221,7 +218,16 @@ def m_reading(m):
     out = {}
     for mr, ar in M_RUNS.items():
         a, v = m[ar]["verdict"], m[mr]["verdict"]
-        key = None if a == "drop" else ("m_drops" if v == "drop" else ("agree" if v == a else None))
+        if a == "drop":
+            key = None
+        elif v == "drop":
+            key = "m_drops"
+        elif a == v == "no clear change":
+            key = "both_no_change"
+        elif a == v == "worse":
+            key = "both_worse"
+        else:
+            key = None
         out[mr] = {"arm": m[mr]["arm"], "A": a, "M": v, "reading": M_READINGS.get(key)}
     return out
 

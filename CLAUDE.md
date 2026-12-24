@@ -290,10 +290,10 @@ Question: at -10 dB white noise, does CER improve when audio is removed from fus
 - Variants:
   - A: (0.5, 0.0). Audio removed; video at the 1x scale the static arm was trained on. Primary.
   - B: (1.0, 0.0). The gate's own extreme (weights sum to 1); video at 2x. Gated arm only.
-  - M (only if approved before the runs): (0.5, 0.5) with the audio encoder output replaced by
+  - M (approved 2026-12-24, before any run): (0.5, 0.5) with the audio encoder output replaced by
     its per-dimension mean over the clean ROHAN train split, computed with that arm's own encoder.
 - Runs: static A, gated A, gated B at -10 dB; gated A at clean as an identity check.
-  M, if approved: static M and gated M at -10 dB.
+  Variant M: static M and gated M at -10 dB.
 - Noise: NOISEX-92 white, decode.noise_seed=0, as in section 5.1.
 - Reference: each arm's own section 5.1 run at -10 dB (static 32.85 %, gated 32.21 %).
 - Measure: delta CER = forced - reference, in points, with a paired bootstrap over the

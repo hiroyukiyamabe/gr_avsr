@@ -4,6 +4,16 @@ Dec 24, 2026 · @Hiroyuki Yamabe
 
 For the local Claude Code agent working in `gr_avsr` at commit `4e01e17` or later. Hiro approves each commit before the real runs.
 
+## Changes needed after commit 212a7df
+
+Commit `212a7df` implements Tasks 1, 2 and 5. Make the changes below before any real run. **If a real run has already started, stop and tell Hiro:** the readings must not change after a result exists.
+
+1. **`analyze_forced_weight.py`, `READINGS`:** replace the texts and add the fourth row so they match the table in Task 5 exactly. The verdict rule and thresholds stay as they are.
+2. **`analyze_forced_weight.py`, `M_READINGS` and `m_reading()`:** give “A worse, M worse” its own reading, as listed in Task 5. It currently shares the “agree” text.
+3. **CLAUDE.md §5.3:** record that variant M is approved, using the wording in Task 1. Nothing else in §5.3 changes.
+4. **Smoke tests:** run Task 3 with the real checkpoints and report each result to Hiro.
+5. **Commit** with the message `Correct forced-weight readings before the runs (CLAUDE.md 5.3)`, and update `forced_weight_handover.md` to match this document.
+
 ## Purpose and rules
 
 The test asks whether the trained AVSR models recognise speech better at −10 dB when audio is removed from fusion. It overrides the gate’s output at inference time and changes nothing else. It is a diagnostic, not a system result.
@@ -38,10 +48,10 @@ Question: at -10 dB white noise, does CER improve when audio is removed from fus
 - Variants:
   - A: (0.5, 0.0). Audio removed; video at the 1x scale the static arm was trained on. Primary.
   - B: (1.0, 0.0). The gate's own extreme (weights sum to 1); video at 2x. Gated arm only.
-  - M (only if approved before the runs): (0.5, 0.5) with the audio encoder output replaced by
+  - M (approved 2026-12-24, before any run): (0.5, 0.5) with the audio encoder output replaced by
     its per-dimension mean over the clean ROHAN train split, computed with that arm's own encoder.
 - Runs: static A, gated A, gated B at -10 dB; gated A at clean as an identity check.
-  M, if approved: static M and gated M at -10 dB.
+  Variant M: static M and gated M at -10 dB.
 - Noise: NOISEX-92 white, decode.noise_seed=0, as in section 5.1.
 - Reference: each arm's own section 5.1 run at -10 dB (static 32.85 %, gated 32.21 %).
 - Measure: delta CER = forced - reference, in points, with a paired bootstrap over the
@@ -60,7 +70,7 @@ Question: at -10 dB white noise, does CER improve when audio is removed from fus
 
 ## Task 2: implement the override as hooks in a new script
 
-Create `auto_avsr/eval_forced_weight.py`. It reuses `PerUtteranceModule`, `CSV_COLUMNS`, `_sha256` and `_git_state` by importing them from `eval_sweep_utt.py`, which stays byte-identical.
+Create `auto_avsr/eval_forced_weight.py`. It imports `PerUtteranceModule`, `CSV_COLUMNS` and `_sha256` from `eval_sweep_utt.py`, which stays byte-identical, and `_git_state` from `eval_chunk_sweep.py`, whose version ignores untracked eval logs.
 
 **Config.** Add two keys to `configs/decode/default.yaml`, both `null` by default. No other script reads them, so every existing pipeline is unchanged.
 
@@ -84,7 +94,7 @@ force_audio_feat:
 - Add to the meta file: `force_gate`, `forced_variant`, `force_audio_feat` with its sha256, and the note `"gate_w_audio columns are the gate's own output before the override; the decoder saw force_gate"`.
 - The aggregate `gate_w_audio` that `lightning_av.py` logs will show the forced value, so it disagrees with the CSV columns. Record both in the meta file and say so in the report.
 
-**Variant M only: `auto_avsr/compute_audio_feat_mean.py`.** Skip this unless Hiro approves M (see Decisions).
+**Variant M only: `auto_avsr/compute_audio_feat_mean.py`.** Variant M is approved, and the analysis needs all six runs.
 
 - Load one arm’s `model_avg_10.pth` and run its `aux_encoder` over every utterance of the ROHAN **train** split, with the test-time audio transform, no noise and no augmentation. Never use val or test.
 - Average over all frames. Save `exp/forced_weight/<exp_name>/audio_feat_mean.pt` with the mean `[768]`, the frame and utterance counts, the split, the checkpoint sha256 and the git state.
@@ -101,7 +111,7 @@ Run these from the session scratchpad with `+smoke=true` and `limit_test_batches
 5. **Refusals work.** The script refuses to start without `decode.force_gate`, with a dirty tree and no `+smoke=true`, and when an output file already exists.
 6. **Variant M only.** The mean file loads, its sha256 check passes, and a deliberately wrong checkpoint path makes the script stop.
 
-Then commit `eval_forced_weight.py`, the config keys and, if M is approved, `compute_audio_feat_mean.py`. Commit message: `Add forced-weight eval (CLAUDE.md 5.3)`.
+Then commit `eval_forced_weight.py`, the config keys and `compute_audio_feat_mean.py`. Commit message: `Add forced-weight eval (CLAUDE.md 5.3)`.
 
 ## Task 4: the real runs
 
@@ -113,8 +123,8 @@ Start only after Tasks 1, 3 and 5 are committed and `git status --short` prints 
 | R2 | gated | A | \[0.5, 0.0\] | −10 | Primary |
 | R3 | gated | B | \[1.0, 0.0\] | −10 | The gate’s own extreme |
 | R4 | gated | A | \[0.5, 0.0\] | clean (999999) | Identity check against R2 |
-| R5 | static | M | \[0.5, 0.5\] + mean audio | −10 | Only if M is approved |
-| R6 | gated | M | \[0.5, 0.5\] + mean audio | −10 | Only if M is approved |
+| R5 | static | M | \[0.5, 0.5\] + mean audio | −10 | Compare with R1 |
+| R6 | gated | M | \[0.5, 0.5\] + mean audio | −10 | Compare with R2 |
 
 Commands (PowerShell, from `auto_avsr\`, venv active):
 
@@ -168,41 +178,47 @@ Write `auto_avsr/analyze_forced_weight.py` and commit it **before** any real run
 
 | R1 static A | R2 gated A | R3 gated B | Reading |
 | --- | --- | --- | --- |
-| drop | drop | drop | The layers after the gate can use video alone, and the gate can reach that state. The gate’s learned policy is the bottleneck: augmented training is the fix. |
-| drop | drop | no drop or worse | Removing audio helps, but the gate’s own extreme (weights summing to 1, video at 2×) does not. The parameterisation blocks the fix: evidence for the dual-scalar variant. |
-| drop | no drop | any | Fixed 50/50 fusion hurts at −10 dB, but the gated model’s downstream layers cannot use video alone. Report both; the training regime likely differs in effect between arms. |
-| no drop | no drop | any | Undecided between unfamiliar input, a weaker AVSR video encoder, and the downstream layers. Variant M narrows it. |
-| worse | worse | any | Either the −10 dB audio still carries useful information, or zeroed audio is unfamiliar input. Variant M separates the two. Do not describe this as “leaning on audio”. |
+| drop | drop | drop | The layers after the gate can use video alone, and the gate can reach that state. Consistent with the gate’s learned policy being the bottleneck; augmented training is the next test. |
+| drop | drop | no clear change or worse | Removing audio helps, but the gate’s own extreme does not work as trained. Undecided between the sum-to-one design and the unfamiliar 2× video scale. |
+| drop | no clear change | any | Fixed 50/50 fusion hurts at −10 dB. The gated arm is undecided between unfamiliar input, a weaker video encoder, and the downstream layers. |
+| no clear change or worse | drop | any | The gated model’s later layers can use video alone. The static arm is undecided. |
+| no clear change | no clear change | any | Undecided between unfamiliar input, a weaker AVSR video encoder, and the downstream layers. Variant M narrows it. |
+| worse | worse | any | Either the −10 dB audio still carries useful information, or zeroed audio is unfamiliar input. Variant M helps separate the two. Do not describe this as “leaning on audio”. |
 
-**Variant M, if run:** M drops where A did not, so the zeroed input was the problem, not the missing information. M and A agree, so first-order input statistics are not the cause, and the remaining explanations are the video encoder and the downstream layers.
+**Variant M,** read per arm and only where A did not drop:
 
-Any combination not in the table is reported as it is, without a reading. Write every number with its checkpoint, variant, SNR and noise file.
+- **M drops:** the zeroed input was the problem, not the missing information.
+- **A and M both show no clear change:** first-order input statistics are not the cause. The remaining explanations are the video encoder and the downstream layers.
+- **A and M both worse:** consistent with the −10 dB audio still carrying useful information.
+
+Any other combination, for the main table or for variant M, is reported as it is, without a reading. Write every number with its checkpoint, variant, SNR and noise file.
 
 ## Task 6: report the result
 
 - **RESULTS.md:** add `### 2.6 Forced-weight test (2026-12-xx)` with the run table, ΔCER and CIs, the verdict per run, the filled reading table, the descriptive gap-closed share and the SNR crossover. Quote the scope line from CLAUDE.md §5.3. Say that 26.36 % comes from the separately trained VSR model.
 - **Divergences:** list every way the runs differ from §5.3 or from this handover, even harmless ones, and the disagreement between the logged aggregate `gate_w_audio` and the CSV gate columns.
 - **REPRODUCTION\_PLAN.md:** a dated entry with the exact commands, eval log directories, commits and the integrity-check count.
-- **Track the outputs:** re-include `auto_avsr/exp/forced_weight/` in `.gitignore` the way `per_utt_sweep/` is: CSVs, meta and trace files, the summary and the log. Never `.pth`, `.ckpt` or the mean `.pt` files.
+- **Track the outputs:** re-include `auto_avsr/exp/forced_weight/` in `.gitignore` the way `per_utt_sweep/` is: CSVs, meta and trace files, the summary and the log. In the same edit, add `auto_avsr/exp/**/*.pt` beside the `.pth` and `.ckpt` rules, which do not cover the mean files.
 - **Commit:** `Forced-weight test results (RESULTS.md 2.6)`. The tree is clean at the end.
-- **Report back to Hiro** in a few lines: the commits, the four (or six) ΔCERs with CIs and verdicts, the reading from the table, and anything that did not match this handover. Do not start Decision 3 or any training.
+- **Report back to Hiro** in a few lines: the commits, the six ΔCERs with CIs and verdicts, the reading from the table, and anything that did not match this handover. Do not start Decision 3 or any training.
 
 ## Decisions Hiro makes first
 
 The agent does not act on these until Hiro answers in chat.
 
 1. **Approve the §5.3 entry** as written, or with changes, before it is committed.
-2. **Run variant M or not.** It adds two runs and two passes over the train split, roughly an hour, and is the only way to tell “zeroed audio is unfamiliar” from “the audio still helps” or “the video path is too weak”. Recommended: yes, since it must be decided before the runs.
+2. **Variant M: approved 24 December.** It adds two runs and two passes over the train split, roughly an hour, and helps tell “zeroed audio is unfamiliar” from “the audio still helps”.
 3. **Decision 3 waits for this result.** If R1 and R2 show no drop, the augmentation spec should also sometimes remove a whole stream, not only corrupt chunks. Not part of this handover.
 4. **Not part of this handover either:** adding a pre-registered measure of change to the §5.2 amendment (the per-utterance difference between the new and old checkpoints’ placebo-corrected effects). It must be committed before augmented training.
 
 ## Done when
 
 - [ ] §5.3 committed after Hiro’s approval, before any real run.
-- [ ] `eval_forced_weight.py` and the two config keys committed; M’s script too if approved.
+- [ ] `eval_forced_weight.py` and the two config keys committed, with M’s script.
 - [ ] All six smoke tests pass, run from the scratchpad, results reported.
 - [ ] `analyze_forced_weight.py` committed before any real run.
-- [ ] R1–R4 (and R5–R6 if approved) exit 0 on a clean tree; meta and `hparams.yaml` checked.
+- [ ] Readings corrected to match Task 5, and variant M’s approval recorded in §5.3, before any real run.
+- [ ] R1–R6 exit 0 on a clean tree; meta and `hparams.yaml` checked.
 - [ ] All integrity checks pass, including R4 = R2 on every utterance.
 - [ ] RESULTS.md §2.6 and the REPRODUCTION\_PLAN.md entry written; outputs tracked; tree clean.
 - [ ] `git diff 4e01e17 HEAD -- auto_avsr/eval_sweep_utt.py auto_avsr/lightning_av.py auto_avsr/espnet/` is empty.
