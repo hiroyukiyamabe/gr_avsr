@@ -154,6 +154,25 @@ foreach ($r in $runs) {
 
 For R5 and R6, first run `compute_audio_feat_mean.py` once per arm, then add `decode.force_audio_feat=exp/forced_weight/$exp/audio_feat_mean.pt` and use variant M with `[0.5,0.5]`.
 
+Commands for R5 and R6 (PowerShell, from `auto_avsr\`, in the same session as the R1–R4 loop above, so `$log` is set). The last line runs the analysis over all six runs:
+
+```powershell
+foreach ($a in @(@("rohan_avsr_3448_static","true"), @("rohan_avsr_3448_gated","false"))) {
+  $exp, $frz = $a
+  $common = @("+experiment=rohan_avsr_fixed", "exp_dir=exp", "exp_name=$exp",
+    "pretrained_model_path=exp/$exp/model_avg_10.pth", "transfer_frontend=false",
+    "model.audiovisual_backbone.fusion_gate_freeze=$frz", "+data.num_workers=2")
+  "=== $(Get-Date -Format s) $exp M ===" | Out-File -Append -Encoding utf8 $log
+  python compute_audio_feat_mean.py @common *>> $log
+  "=== mean exit $LASTEXITCODE ===" | Out-File -Append -Encoding utf8 $log
+  python eval_forced_weight.py @common decode.snr_target=-10 decode.noise_seed=0 `
+    decode.noise_filename=../noise_datasets/white_16k.wav "decode.force_gate=[0.5,0.5]" `
+    +forced_variant=M "decode.force_audio_feat=exp/forced_weight/$exp/audio_feat_mean.pt" *>> $log
+  "=== eval exit $LASTEXITCODE ===" | Out-File -Append -Encoding utf8 $log
+}
+python analyze_forced_weight.py --dir exp/forced_weight
+```
+
 After the runs, check each `_meta.json` and the logged `hparams.yaml`: checkpoint, dataset root, `snr_target`, noise file, seed, `force_gate`, and `git.dirty == false`. List any difference from the table.
 
 ## Task 5: the analysis script and how to read it
