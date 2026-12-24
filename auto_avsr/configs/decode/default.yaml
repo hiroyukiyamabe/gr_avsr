@@ -79,3 +79,9 @@ chunk:
   # Analysis (analyze_chunk_sweep.py): frames within k of a chunk boundary are
   # excluded in the second reading of every measure (encoder context smearing).
   boundary_k: 2
+# Forced-weight test (CLAUDE.md 5.3), read only by eval_forced_weight.py. null = off.
+# [w_video, w_audio]: replaces the gate output; E2E.fuse scales each stream by 2*w.
+force_gate:
+# Path to a .pt holding the per-dimension mean of this arm's audio encoder output
+# (variant M only). Replaces the audio features before fusion.
+force_audio_feat:

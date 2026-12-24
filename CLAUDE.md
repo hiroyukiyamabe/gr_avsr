@@ -280,6 +280,35 @@ corrupted inputs as the 2026-10-23 runs.
   (`+chunk_out_dir=...`). Never point `analyze_chunk_sweep.py` at a directory whose
   `summary.md` should be kept, because it overwrites it.
 
+### 5.3 Forced-weight test (inference only), pre-registered 2026-12-24
+
+Question: at -10 dB white noise, does CER improve when audio is removed from fusion?
+
+- Checkpoints: the section 5.1 twins, unchanged (static sha256 f543646f..., gated 6f0291cb...).
+- Override: a forward hook replaces the gate output with constant weights (w_video, w_audio).
+  E2E.fuse then scales video by 2*w_video and audio by 2*w_audio. No model code changes.
+- Variants:
+  - A: (0.5, 0.0). Audio removed; video at the 1x scale the static arm was trained on. Primary.
+  - B: (1.0, 0.0). The gate's own extreme (weights sum to 1); video at 2x. Gated arm only.
+  - M (only if approved before the runs): (0.5, 0.5) with the audio encoder output replaced by
+    its per-dimension mean over the clean ROHAN train split, computed with that arm's own encoder.
+- Runs: static A, gated A, gated B at -10 dB; gated A at clean as an identity check.
+  M, if approved: static M and gated M at -10 dB.
+- Noise: NOISEX-92 white, decode.noise_seed=0, as in section 5.1.
+- Reference: each arm's own section 5.1 run at -10 dB (static 32.85 %, gated 32.21 %).
+- Measure: delta CER = forced - reference, in points, with a paired bootstrap over the
+  400 test utterances (B = 10,000, seed 0, CER as a ratio of summed edits to summed lengths).
+- Rule, per run:
+  - drop: delta <= -0.5 pt and the 95 % CI excludes 0;
+  - worse: delta >= +0.5 pt and the 95 % CI excludes 0;
+  - otherwise no clear change.
+- Descriptive only (no verdict): the share of the gap to VSR (26.36 %, section 2.5) that
+  the run closes, and delta CER against the arm's section 5.1 run at every other SNR level.
+- Identity check: gated A at clean must give the same edit distance on every utterance as
+  gated A at -10 dB. If not, stop: audio reaches the decoder by another path.
+- Scope: one checkpoint and one training seed per arm, one noise type. The forced CER is a
+  diagnostic, never a system result, and 26.36 % comes from a different model.
+
 ## 6. Pseudo-labelling
 
 - Pseudo-labelling (ASR transcripts converted to Katakana) is part of the system and is
