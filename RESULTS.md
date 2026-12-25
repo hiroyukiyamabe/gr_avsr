@@ -3,7 +3,8 @@
 Final numbers as of 2026-07-12 (extended SNR sweep added 2026-10-08, §2.1;
 ASR/VSR under the same sweep 2026-10-22, §2.2; seeded per-utterance twin sweep
 with paired bootstrap and gate diagnostic 2026-10-23, §2.3; strong-form gate
-test with chunk-wise corruption 2026-10-23, §2.4).
+test with chunk-wise corruption 2026-10-23, §2.4; forced-weight diagnostic
+2026-12-24, §2.6).
 Reproduction target: Kondo & Tamura, "Audio-Visual Speech Recognition Based on
 Cross-Lingual Transfer Learning" (APSIPA ASC 2025),
 framework (c) — English front-ends from the 3,448 h Auto-AVSR checkpoints,
@@ -699,6 +700,182 @@ as §1 after rounding); 10 → 5 dB degradation AVSR +4.8 pt vs ASR +17.1 pt.
 3. **Scope.** One noise seed and one training seed per arm. The CI covers
    utterance sampling (each utterance has its own noise crop, so it absorbs
    much of the noise-draw variation) but not training-seed variance.
+
+### 2.6 Forced-weight test (2026-12-24)
+
+**Question** (CLAUDE.md §5.3, pre-registered in `212a7df`; readings
+corrected and variant M approved in `71e4704`, both before any run): at
+−10 dB white noise, does CER improve when audio is removed from fusion?
+
+**What was run.** Inference only, on the §2.3 twins `model_avg_10.pth`,
+unchanged (static sha256 `f543646f…`, gated `6f0291cb…`). The models were
+loaded with `+experiment=rohan_avsr_fixed`, so the dataset root is
+`rohan_preprocessed_fixed`. Noise is NoiseX-92 white (`white_16k.wav`, sha256
+`b031f778…`) with `decode.noise_seed=0`. A forward hook in
+`eval_forced_weight.py` replaces the gate output with constant weights
+(w_video, w_audio), and `E2E.fuse` then scales each stream by 2·w. No model
+code changed.
+
+- **Variant A** is (0.5, 0): audio removed, video at the 1× scale the static
+  arm was trained on. This is the primary variant.
+- **Variant B** is (1.0, 0), the gate's own extreme, with video at 2×. Gated
+  arm only.
+- **Variant M** is (0.5, 0.5), with the audio encoder output replaced by its
+  per-dimension mean over the clean ROHAN train split (3,800 utterances,
+  636,701 frames). Each arm uses a mean computed with its own encoder, by
+  `compute_audio_feat_mean.py`.
+
+All runs used a clean tree at `33e6e5f` and exited with code 0. Every logged
+`hparams.yaml` and `_meta.json` was checked against the run table:
+checkpoint, dataset root, `snr_target`, noise file and seed, `force_gate`,
+variant, gate freeze and mean path. Across all 158 hparams keys, the six runs
+differ only in the intended keys. The analysis is
+`analyze_forced_weight.py`, committed before the runs, and all 120 of its
+integrity checks passed. Outputs are in `auto_avsr/exp/forced_weight/`
+(`summary.md`, `summary.json`, per-run CSV, traces and meta files, and
+`forced_weight.log`).
+
+**Result.** Each run is compared with the same arm's §2.3 run at −10 dB
+(static 32.85 %, gated 32.21 %). Δ = forced − reference, in CER points. The CI
+is a 95 % paired bootstrap over the 400 test utterances (B = 10,000, rng(0),
+CER as summed edits over summed reference length). Δ is the full-sample
+difference, and the bootstrap median is given beside it.
+
+| run | arm | variant (w_v, w_a) | SNR | eval log | forced CER | ref. CER | Δ [95 % CI] | boot. median | utts better / worse / tie | verdict | gap to VSR closed ⁽ᵃ⁾ |
+|---|---|---|---|---|---:|---:|---|---:|---|---|---:|
+| R1 | static | A (0.5, 0) | −10 dB | version_90 | 65.58 | 32.85 | +32.73 [+30.21, +35.41] | +32.70 | 4 / 389 / 7 | **worse** | −504 % |
+| R2 | gated | A (0.5, 0) | −10 dB | version_91 | 34.41 | 32.21 | +2.21 [+1.41, +3.01] | +2.21 | 128 / 197 / 75 | **worse** | −38 % |
+| R3 | gated | B (1.0, 0) | −10 dB | version_92 | 32.22 | 32.21 | +0.02 [−0.57, +0.61] | +0.02 | 136 / 155 / 109 | no clear change | −0 % |
+| R4 | gated | A (0.5, 0) | clean | version_93 | 34.41 | (32.21) | identical to R2 | — | — | identity check: **pass** | — |
+| R5 | static | M (0.5, 0.5) | −10 dB | version_94 | 33.71 | 32.85 | +0.85 [+0.26, +1.46] | +0.86 | 140 / 167 / 93 | **worse** | −13 % |
+| R6 | gated | M (0.5, 0.5) | −10 dB | version_95 | 34.48 | 32.21 | +2.27 [+1.65, +2.87] | +2.28 | 97 / 206 / 97 | **worse** | −39 % |
+
+Rule: **drop** if Δ ≤ −0.5 pt and the CI excludes 0; **worse** if
+Δ ≥ +0.5 pt and the CI excludes 0; otherwise **no clear change**.
+⁽ᵃ⁾ Descriptive only: (reference − forced) / (reference − 26.36). The 26.36 %
+comes from the **separately trained VSR model** (§2.5), not from either AVSR
+twin. A negative share means the forced run moved away from VSR.
+
+**Identity check.** R4 (clean) and R2 (−10 dB) give the same edit distance on
+every one of the 400 utterances, while their audio inputs differ on 400/400
+utterances. At audio weight 0, audio does not reach the decoder by any other
+path. This is true by architecture (`test_step` passes the audio encoder
+output only to `E2E.fuse`), and the run confirms it.
+
+**Reading** (pre-registered table, CLAUDE.md §5.3 / handover Task 5). The
+observed pattern is R1 worse, R2 worse, R3 no clear change.
+
+| R1 static A | R2 gated A | R3 gated B | Reading | observed |
+|---|---|---|---|---|
+| drop | drop | drop | The layers after the gate can use video alone, and the gate can reach that state. Consistent with the gate's learned policy being the bottleneck; augmented training is the next test. | |
+| drop | drop | no clear change or worse | Removing audio helps, but the gate's own extreme does not work as trained. Undecided between the sum-to-one design and the unfamiliar 2× video scale. | |
+| drop | no clear change | any | Fixed 50/50 fusion hurts at −10 dB. The gated arm is undecided between unfamiliar input, a weaker video encoder, and the downstream layers. | |
+| no clear change or worse | drop | any | The gated model's later layers can use video alone. The static arm is undecided. | |
+| no clear change | no clear change | any | Undecided between unfamiliar input, a weaker AVSR video encoder, and the downstream layers. Variant M narrows it. | |
+| worse | worse | any | Either the −10 dB audio still carries useful information, or zeroed audio is unfamiliar input. Variant M helps separate the two. Do not describe this as "leaning on audio". | **this one** |
+
+**Variant M** (read per arm, only where A did not drop): static has A worse
+and M worse; gated has A worse and M worse. In both arms the registered
+reading is: *A and M both worse, consistent with the −10 dB audio still
+carrying useful information.* The mean is over clean ROHAN train audio. The
+training audio had babble mixed in (and `AdaptiveTimeMask`), so the mean is
+not the average of what the encoder saw in training.
+
+**Against the unforced curve at every SNR** (descriptive only). Δ is forced
+minus the arm's §2.3 run at each level, with the same bootstrap. The forced
+CER does not depend on the SNR, so each row compares one number with the
+arm's whole curve.
+
+| run | clean | 20 dB | 15 dB | 10 dB | 5 dB | 0 dB | −5 dB | −10 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| R1 static A | +62.45 | +60.12 | +57.58 | +54.94 | +50.18 | +42.39 | +35.47 | +32.73 |
+| R2 gated A | +30.89 | +29.05 | +27.18 | +24.01 | +18.11 | +10.30 | +4.28 | +2.21 |
+| R3 gated B | +28.70 | +26.86 | +24.99 | +21.82 | +15.92 | +8.11 | +2.09 | +0.02 |
+| R5 static M | +30.57 | +28.24 | +25.70 | +23.07 | +18.31 | +10.52 | +3.60 | +0.85 |
+| R6 gated M | +30.95 | +29.11 | +27.24 | +24.08 | +18.18 | +10.37 | +4.35 | +2.27 |
+
+The CIs are in `summary.md`. Every CI excludes 0 except R3 at −10 dB
+[−0.57, +0.61]. **There is no crossover on the ladder.** No forced run is
+better than its arm's unforced run at any level. Removing audio stops hurting
+only for R3, and only at −10 dB.
+
+**Findings.**
+
+1. **Removing audio does not move CER toward VSR in either arm.** Variant A is
+   worse in both arms (static +32.73, gated +2.21). The closest any forced run
+   gets to 26.36 % is R3 at 32.22 %, which is no change from the gated
+   reference.
+2. **The static arm's collapse under A is mostly the unfamiliar zeroed input**
+   (descriptive, not a registered reading). Replacing the zeros with the
+   train-split mean (R5) brings the static arm from 65.58 % to 33.71 %. The
+   remaining +0.85 pt is past the 0.5 pt threshold, but only just.
+3. **For the gated arm, how audio is removed makes no difference**
+   (descriptive). Zeroed (A, +2.21) and mean (M, +2.27) audio cost the same.
+   Video alone at the gate's own 2× extreme (B) matches the gated reference
+   (+0.02), which is still 5.9 pt above the separate VSR model.
+4. **What this does not decide** (from the handover's Purpose section). No
+   drop does not choose between architecture and training. The fusion layer
+   never saw zeroed or averaged audio in training, and the AVSR video encoder
+   may be weaker than the VSR model's. The test says nothing per frame, about
+   other noise types, or about what the gate could learn.
+5. **Scope** (CLAUDE.md §5.3): *one checkpoint and one training seed per arm,
+   one noise type. The forced CER is a diagnostic, never a system result, and
+   26.36 % comes from a different model.*
+
+**Divergences from CLAUDE.md §5.3 and the handover** (all judged harmless;
+listed per §8):
+
+- **Clean-tree check.** `_git_state` is imported from `eval_chunk_sweep.py`,
+  not from `eval_sweep_utt.py`. The latter would count each run's new
+  untracked `lightning_logs/version_N` as dirty and refuse the next run.
+- **Hydra spelling.** Keys that are not in the base config need a `+`:
+  `+forced_out_dir` (smoke tests only) and `+limit_test_batches` (smoke tests
+  only). Real runs refuse `limit_test_batches`.
+- **Analysis interpretations.**
+  - Δ is reported as the full-sample difference, with the bootstrap median
+    beside it. The handover says "report the median and 95 % CI".
+  - `git.dirty == false` is enforced for the forced runs only. The §2.3
+    reference runs were made on a dirty tree at `9f404f9` (version_54–69, as
+    recorded in their meta files).
+  - "Different `audio_sha1` on most utterances" was read as more than half.
+    The observed figure is 400/400.
+- **Extra integrity checks** beyond the handover's list:
+  - same `n_frames` and test file as the reference;
+  - rows reproduce the logged CER;
+  - audio input identical to the reference (SHA-1);
+  - the gate's own output identical to the reference (A and B runs);
+  - logged aggregate gate equal to the forced value;
+  - R5 static gate reads exactly 0.5;
+  - each M mean is a full, non-smoke, train-split file from the run's own
+    checkpoint, and R5 and R6 use different files.
+- **Two kinds of gate value.** The logged aggregate `gate_w_audio` of each
+  forced run is the **forced** value (0.0 for A/B, 0.5 for M). The CSV and
+  trace gate columns hold the gate's **own** output before the override. The
+  gated means are 0.346 at −10 dB (R2, R3) and 0.537 at clean (R4), both equal
+  to §2.3. Under M (R6) the mean is 0.470, because the gate's input then
+  includes the mean-replaced audio features. The decoder saw only the forced
+  weights.
+- **Early glimpse.** During the smoke tests on 2026-12-24, before the analysis
+  script was first committed (`212a7df`; the script was already written), one
+  check printed forced edit counts for 3 test utterances:
+  - gated −10 dB: forced [15, 9, 6] vs reference [16, 9, 5];
+  - static: forced [52, 25, 10] vs reference [12, 8, 4].
+
+  Nothing was changed because of it. The verdict rule and thresholds were
+  never changed. The only later change to the readings (`71e4704`) is Hiro's
+  updated handover wording, copied verbatim. Later checks printed pass/fail
+  only.
+- **Commit messages.** These differ from the ones the handover names. The
+  §5.3 entry and analysis are in `212a7df`; the corrections and M approval are
+  in `71e4704`; the R5/R6 command block is in `33e6e5f`.
+- **Run log.** The `=== … ===` markers are UTF-8, but the redirected Python
+  output in `forced_weight.log` is UTF-16, because PowerShell 5.1 `*>>`
+  writes UTF-16. Each run also shows a PowerShell `NativeCommandError` for
+  torch's "triton not found" warning on stderr. Neither affects the results.
+- **Run script.** The Task 4 blocks ran verbatim from a scratchpad script.
+  The only lines added were `Set-Location auto_avsr`, venv activation and a
+  line printing the python path. The analysis summary went to the console and
+  to `summary.md` / `summary.json`, not to `forced_weight.log`.
 
 ## 3. VSR ablations (why the 26.4 vs 19.7 gap is the video data)
 

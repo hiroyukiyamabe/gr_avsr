@@ -1,0 +1,578 @@
+{
+  "checks": [
+    "400 unique utterances in the reference",
+    "reference rohan_avsr_3448_static snr 999999: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr 999999: checkpoint f543646f",
+    "reference rohan_avsr_3448_static snr 20: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr 20: checkpoint f543646f",
+    "reference rohan_avsr_3448_static snr 15: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr 15: checkpoint f543646f",
+    "reference rohan_avsr_3448_static snr 10: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr 10: checkpoint f543646f",
+    "reference rohan_avsr_3448_static snr 5: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr 5: checkpoint f543646f",
+    "reference rohan_avsr_3448_static snr 0: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr 0: checkpoint f543646f",
+    "reference rohan_avsr_3448_static snr -5: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr -5: checkpoint f543646f",
+    "reference rohan_avsr_3448_static snr -10: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_static snr -10: checkpoint f543646f",
+    "reference rohan_avsr_3448_gated snr 999999: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr 999999: checkpoint 6f0291cb",
+    "reference rohan_avsr_3448_gated snr 20: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr 20: checkpoint 6f0291cb",
+    "reference rohan_avsr_3448_gated snr 15: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr 15: checkpoint 6f0291cb",
+    "reference rohan_avsr_3448_gated snr 10: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr 10: checkpoint 6f0291cb",
+    "reference rohan_avsr_3448_gated snr 5: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr 5: checkpoint 6f0291cb",
+    "reference rohan_avsr_3448_gated snr 0: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr 0: checkpoint 6f0291cb",
+    "reference rohan_avsr_3448_gated snr -5: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr -5: checkpoint 6f0291cb",
+    "reference rohan_avsr_3448_gated snr -10: same utterances, order and ref_len",
+    "reference rohan_avsr_3448_gated snr -10: checkpoint 6f0291cb",
+    "R1 (rohan_avsr_3448_static A snr -10): 400 rows, same utterances and order",
+    "R1 (rohan_avsr_3448_static A snr -10): same ref_len per utterance",
+    "R1 (rohan_avsr_3448_static A snr -10): same n_frames as the reference",
+    "R1 (rohan_avsr_3448_static A snr -10): same checkpoint as the reference (f543646f)",
+    "R1 (rohan_avsr_3448_static A snr -10): clean git tree, not a smoke run, full test set",
+    "R1 (rohan_avsr_3448_static A snr -10): variant A, force_gate [0.5, 0.0]",
+    "R1 (rohan_avsr_3448_static A snr -10): audio features not replaced",
+    "R1 (rohan_avsr_3448_static A snr -10): snr_target -10, noise_seed 0, NoiseX-92 white",
+    "R1 (rohan_avsr_3448_static A snr -10): fusion_gate_freeze = True",
+    "R1 (rohan_avsr_3448_static A snr -10): same dataset root and test file as the reference",
+    "R1 (rohan_avsr_3448_static A snr -10): rows reproduce the logged CER",
+    "R1 (rohan_avsr_3448_static A snr -10): audio input identical to the reference",
+    "R1 (rohan_avsr_3448_static A snr -10): gate's own output identical to the reference, per utterance",
+    "R1 (rohan_avsr_3448_static A snr -10): logged aggregate gate_w_audio is the forced 0.0",
+    "R2 (rohan_avsr_3448_gated A snr -10): 400 rows, same utterances and order",
+    "R2 (rohan_avsr_3448_gated A snr -10): same ref_len per utterance",
+    "R2 (rohan_avsr_3448_gated A snr -10): same n_frames as the reference",
+    "R2 (rohan_avsr_3448_gated A snr -10): same checkpoint as the reference (6f0291cb)",
+    "R2 (rohan_avsr_3448_gated A snr -10): clean git tree, not a smoke run, full test set",
+    "R2 (rohan_avsr_3448_gated A snr -10): variant A, force_gate [0.5, 0.0]",
+    "R2 (rohan_avsr_3448_gated A snr -10): audio features not replaced",
+    "R2 (rohan_avsr_3448_gated A snr -10): snr_target -10, noise_seed 0, NoiseX-92 white",
+    "R2 (rohan_avsr_3448_gated A snr -10): fusion_gate_freeze = False",
+    "R2 (rohan_avsr_3448_gated A snr -10): same dataset root and test file as the reference",
+    "R2 (rohan_avsr_3448_gated A snr -10): rows reproduce the logged CER",
+    "R2 (rohan_avsr_3448_gated A snr -10): audio input identical to the reference",
+    "R2 (rohan_avsr_3448_gated A snr -10): gate's own output identical to the reference, per utterance",
+    "R2 (rohan_avsr_3448_gated A snr -10): logged aggregate gate_w_audio is the forced 0.0",
+    "R3 (rohan_avsr_3448_gated B snr -10): 400 rows, same utterances and order",
+    "R3 (rohan_avsr_3448_gated B snr -10): same ref_len per utterance",
+    "R3 (rohan_avsr_3448_gated B snr -10): same n_frames as the reference",
+    "R3 (rohan_avsr_3448_gated B snr -10): same checkpoint as the reference (6f0291cb)",
+    "R3 (rohan_avsr_3448_gated B snr -10): clean git tree, not a smoke run, full test set",
+    "R3 (rohan_avsr_3448_gated B snr -10): variant B, force_gate [1.0, 0.0]",
+    "R3 (rohan_avsr_3448_gated B snr -10): audio features not replaced",
+    "R3 (rohan_avsr_3448_gated B snr -10): snr_target -10, noise_seed 0, NoiseX-92 white",
+    "R3 (rohan_avsr_3448_gated B snr -10): fusion_gate_freeze = False",
+    "R3 (rohan_avsr_3448_gated B snr -10): same dataset root and test file as the reference",
+    "R3 (rohan_avsr_3448_gated B snr -10): rows reproduce the logged CER",
+    "R3 (rohan_avsr_3448_gated B snr -10): audio input identical to the reference",
+    "R3 (rohan_avsr_3448_gated B snr -10): gate's own output identical to the reference, per utterance",
+    "R3 (rohan_avsr_3448_gated B snr -10): logged aggregate gate_w_audio is the forced 0.0",
+    "R4 (rohan_avsr_3448_gated A snr 999999): 400 rows, same utterances and order",
+    "R4 (rohan_avsr_3448_gated A snr 999999): same ref_len per utterance",
+    "R4 (rohan_avsr_3448_gated A snr 999999): same n_frames as the reference",
+    "R4 (rohan_avsr_3448_gated A snr 999999): same checkpoint as the reference (6f0291cb)",
+    "R4 (rohan_avsr_3448_gated A snr 999999): clean git tree, not a smoke run, full test set",
+    "R4 (rohan_avsr_3448_gated A snr 999999): variant A, force_gate [0.5, 0.0]",
+    "R4 (rohan_avsr_3448_gated A snr 999999): audio features not replaced",
+    "R4 (rohan_avsr_3448_gated A snr 999999): snr_target 999999, noise_seed 0, NoiseX-92 white",
+    "R4 (rohan_avsr_3448_gated A snr 999999): fusion_gate_freeze = False",
+    "R4 (rohan_avsr_3448_gated A snr 999999): same dataset root and test file as the reference",
+    "R4 (rohan_avsr_3448_gated A snr 999999): rows reproduce the logged CER",
+    "R4 (rohan_avsr_3448_gated A snr 999999): audio input identical to the reference",
+    "R4 (rohan_avsr_3448_gated A snr 999999): gate's own output identical to the reference, per utterance",
+    "R4 (rohan_avsr_3448_gated A snr 999999): logged aggregate gate_w_audio is the forced 0.0",
+    "R5 (rohan_avsr_3448_static M snr -10): 400 rows, same utterances and order",
+    "R5 (rohan_avsr_3448_static M snr -10): same ref_len per utterance",
+    "R5 (rohan_avsr_3448_static M snr -10): same n_frames as the reference",
+    "R5 (rohan_avsr_3448_static M snr -10): same checkpoint as the reference (f543646f)",
+    "R5 (rohan_avsr_3448_static M snr -10): clean git tree, not a smoke run, full test set",
+    "R5 (rohan_avsr_3448_static M snr -10): variant M, force_gate [0.5, 0.5]",
+    "R5 (rohan_avsr_3448_static M snr -10): full train-split audio-feature mean from this arm's own checkpoint",
+    "R5 (rohan_avsr_3448_static M snr -10): snr_target -10, noise_seed 0, NoiseX-92 white",
+    "R5 (rohan_avsr_3448_static M snr -10): fusion_gate_freeze = True",
+    "R5 (rohan_avsr_3448_static M snr -10): same dataset root and test file as the reference",
+    "R5 (rohan_avsr_3448_static M snr -10): rows reproduce the logged CER",
+    "R5 (rohan_avsr_3448_static M snr -10): audio input identical to the reference",
+    "R5 (rohan_avsr_3448_static M snr -10): logged aggregate gate_w_audio is the forced 0.5",
+    "R6 (rohan_avsr_3448_gated M snr -10): 400 rows, same utterances and order",
+    "R6 (rohan_avsr_3448_gated M snr -10): same ref_len per utterance",
+    "R6 (rohan_avsr_3448_gated M snr -10): same n_frames as the reference",
+    "R6 (rohan_avsr_3448_gated M snr -10): same checkpoint as the reference (6f0291cb)",
+    "R6 (rohan_avsr_3448_gated M snr -10): clean git tree, not a smoke run, full test set",
+    "R6 (rohan_avsr_3448_gated M snr -10): variant M, force_gate [0.5, 0.5]",
+    "R6 (rohan_avsr_3448_gated M snr -10): full train-split audio-feature mean from this arm's own checkpoint",
+    "R6 (rohan_avsr_3448_gated M snr -10): snr_target -10, noise_seed 0, NoiseX-92 white",
+    "R6 (rohan_avsr_3448_gated M snr -10): fusion_gate_freeze = False",
+    "R6 (rohan_avsr_3448_gated M snr -10): same dataset root and test file as the reference",
+    "R6 (rohan_avsr_3448_gated M snr -10): rows reproduce the logged CER",
+    "R6 (rohan_avsr_3448_gated M snr -10): audio input identical to the reference",
+    "R6 (rohan_avsr_3448_gated M snr -10): logged aggregate gate_w_audio is the forced 0.5",
+    "R1: every gate column of the static arm reads exactly 0.5",
+    "R5: every gate column of the static arm reads exactly 0.5",
+    "R5 and R6 use different mean files (one per arm)",
+    "identity check: R4 (clean) and R2 (-10 dB) have the same edit distance on every utterance",
+    "R4 and R2 audio inputs differ on most utterances (400/400)"
+  ],
+  "runs": {
+    "R1": {
+      "arm": "rohan_avsr_3448_static",
+      "variant": "A",
+      "force_gate": [
+        0.5,
+        0.0
+      ],
+      "snr": -10,
+      "cer_forced": 65.57870747191926,
+      "cer_ref": 32.850398827934235,
+      "delta": 32.728308643985024,
+      "ci_lo": 30.212238284551844,
+      "ci_hi": 35.413883742864655,
+      "boot_median": 32.69846564231643,
+      "verdict": "worse",
+      "gap_to_vsr_closed": -5.042572808180077,
+      "better_worse_tie": [
+        4,
+        389,
+        7
+      ],
+      "delta_by_ref_snr": {
+        "999999": {
+          "ref_cer": 3.1336480546964025,
+          "delta": 62.44505941722286,
+          "ci_lo": 59.853480558576685,
+          "ci_hi": 65.16664202435673
+        },
+        "20": {
+          "ref_cer": 5.461500895328015,
+          "delta": 60.117206576591244,
+          "ci_lo": 57.48525086715557,
+          "ci_hi": 62.87977151371119
+        },
+        "15": {
+          "ref_cer": 8.000976721471593,
+          "delta": 57.577730750447664,
+          "ci_lo": 54.979338721570294,
+          "ci_hi": 60.34400801312492
+        },
+        "10": {
+          "ref_cer": 10.63812469477454,
+          "delta": 54.94058277714472,
+          "ci_lo": 52.31506811920976,
+          "ci_hi": 57.723077918468505
+        },
+        "5": {
+          "ref_cer": 15.399641868793749,
+          "delta": 50.17906560312551,
+          "ci_lo": 47.548288542434406,
+          "ci_hi": 52.9830233669937
+        },
+        "0": {
+          "ref_cer": 23.188995604753377,
+          "delta": 42.389711867165886,
+          "ci_lo": 39.79404653398703,
+          "ci_hi": 45.19122639888587
+        },
+        "-5": {
+          "ref_cer": 30.107439361875304,
+          "delta": 35.47126811004395,
+          "ci_lo": 32.9018391072432,
+          "ci_hi": 38.18909231817058
+        },
+        "-10": {
+          "ref_cer": 32.850398827934235,
+          "delta": 32.728308643985024,
+          "ci_lo": 30.212238284551844,
+          "ci_hi": 35.413883742864655
+        }
+      }
+    },
+    "R2": {
+      "arm": "rohan_avsr_3448_gated",
+      "variant": "A",
+      "force_gate": [
+        0.5,
+        0.0
+      ],
+      "snr": -10,
+      "cer_forced": 34.41315318248413,
+      "cer_ref": 32.20739052580173,
+      "delta": 2.2057626566824027,
+      "ci_lo": 1.4142818513187942,
+      "ci_hi": 3.0070508770247404,
+      "boot_median": 2.2099449197936485,
+      "verdict": "worse",
+      "gap_to_vsr_closed": -0.37722171059884413,
+      "better_worse_tie": [
+        128,
+        197,
+        75
+      ],
+      "delta_by_ref_snr": {
+        "999999": {
+          "ref_cer": 3.524336643333876,
+          "delta": 30.888816539150255,
+          "ci_lo": 29.889993751568177,
+          "ci_hi": 31.890898269828778
+        },
+        "20": {
+          "ref_cer": 5.363828748168647,
+          "delta": 29.049324434315484,
+          "ci_lo": 28.01923412016395,
+          "ci_hi": 30.072936387961594
+        },
+        "15": {
+          "ref_cer": 7.235878235389874,
+          "delta": 27.177274947094254,
+          "ci_lo": 26.169347049156734,
+          "ci_hi": 28.188440668601416
+        },
+        "10": {
+          "ref_cer": 10.402083672472733,
+          "delta": 24.011069510011396,
+          "ci_lo": 23.00588265392615,
+          "ci_hi": 25.006101781211736
+        },
+        "5": {
+          "ref_cer": 16.303109230017906,
+          "delta": 18.110043952466224,
+          "ci_lo": 17.16453924848515,
+          "ci_hi": 19.077991727580827
+        },
+        "0": {
+          "ref_cer": 24.108741657170764,
+          "delta": 10.304411525313366,
+          "ci_lo": 9.4484868944879,
+          "ci_hi": 11.170472300978181
+        },
+        "-5": {
+          "ref_cer": 30.131857398665147,
+          "delta": 4.281295783818983,
+          "ci_lo": 3.4737771429158752,
+          "ci_hi": 5.1175679744796545
+        },
+        "-10": {
+          "ref_cer": 32.20739052580173,
+          "delta": 2.2057626566824027,
+          "ci_lo": 1.4142818513187942,
+          "ci_hi": 3.0070508770247404
+        }
+      }
+    },
+    "R3": {
+      "arm": "rohan_avsr_3448_gated",
+      "variant": "B",
+      "force_gate": [
+        1.0,
+        0.0
+      ],
+      "snr": -10,
+      "cer_forced": 32.223669216994956,
+      "cer_ref": 32.20739052580173,
+      "delta": 0.016278691193228667,
+      "ci_lo": -0.573470150587533,
+      "ci_hi": 0.6103180920263457,
+      "boot_median": 0.016246953803397038,
+      "verdict": "no clear change",
+      "gap_to_vsr_closed": -0.0027839240634602077,
+      "better_worse_tie": [
+        136,
+        155,
+        109
+      ],
+      "delta_by_ref_snr": {
+        "999999": {
+          "ref_cer": 3.524336643333876,
+          "delta": 28.69933257366108,
+          "ci_lo": 27.784546419667,
+          "ci_hi": 29.612284193717226
+        },
+        "20": {
+          "ref_cer": 5.363828748168647,
+          "delta": 26.85984046882631,
+          "ci_lo": 25.89555087271925,
+          "ci_hi": 27.789316424214807
+        },
+        "15": {
+          "ref_cer": 7.235878235389874,
+          "delta": 24.98779098160508,
+          "ci_lo": 24.0704091896058,
+          "ci_hi": 25.88876079263581
+        },
+        "10": {
+          "ref_cer": 10.402083672472733,
+          "delta": 21.82158554452222,
+          "ci_lo": 20.874604556441003,
+          "ci_hi": 22.730256521851985
+        },
+        "5": {
+          "ref_cer": 16.303109230017906,
+          "delta": 15.92055998697705,
+          "ci_lo": 15.098090491301079,
+          "ci_hi": 16.74171361698949
+        },
+        "0": {
+          "ref_cer": 24.108741657170764,
+          "delta": 8.114927559824192,
+          "ci_lo": 7.327175136451345,
+          "ci_hi": 8.891382584101517
+        },
+        "-5": {
+          "ref_cer": 30.131857398665147,
+          "delta": 2.091811818329809,
+          "ci_lo": 1.4295018030324234,
+          "ci_hi": 2.741999167131206
+        },
+        "-10": {
+          "ref_cer": 32.20739052580173,
+          "delta": 0.016278691193228667,
+          "ci_lo": -0.573470150587533,
+          "ci_hi": 0.6103180920263457
+        }
+      }
+    },
+    "R4": {
+      "arm": "rohan_avsr_3448_gated",
+      "variant": "A",
+      "force_gate": [
+        0.5,
+        0.0
+      ],
+      "snr": 999999,
+      "cer_forced": 34.41315318248413,
+      "cer_ref": 32.20739052580173,
+      "delta": 2.2057626566824027,
+      "ci_lo": 1.4142818513187942,
+      "ci_hi": 3.0070508770247404,
+      "boot_median": 2.2099449197936485,
+      "verdict": "worse",
+      "gap_to_vsr_closed": -0.37722171059884413,
+      "better_worse_tie": [
+        128,
+        197,
+        75
+      ],
+      "delta_by_ref_snr": {
+        "999999": {
+          "ref_cer": 3.524336643333876,
+          "delta": 30.888816539150255,
+          "ci_lo": 29.889993751568177,
+          "ci_hi": 31.890898269828778
+        },
+        "20": {
+          "ref_cer": 5.363828748168647,
+          "delta": 29.049324434315484,
+          "ci_lo": 28.01923412016395,
+          "ci_hi": 30.072936387961594
+        },
+        "15": {
+          "ref_cer": 7.235878235389874,
+          "delta": 27.177274947094254,
+          "ci_lo": 26.169347049156734,
+          "ci_hi": 28.188440668601416
+        },
+        "10": {
+          "ref_cer": 10.402083672472733,
+          "delta": 24.011069510011396,
+          "ci_lo": 23.00588265392615,
+          "ci_hi": 25.006101781211736
+        },
+        "5": {
+          "ref_cer": 16.303109230017906,
+          "delta": 18.110043952466224,
+          "ci_lo": 17.16453924848515,
+          "ci_hi": 19.077991727580827
+        },
+        "0": {
+          "ref_cer": 24.108741657170764,
+          "delta": 10.304411525313366,
+          "ci_lo": 9.4484868944879,
+          "ci_hi": 11.170472300978181
+        },
+        "-5": {
+          "ref_cer": 30.131857398665147,
+          "delta": 4.281295783818983,
+          "ci_lo": 3.4737771429158752,
+          "ci_hi": 5.1175679744796545
+        },
+        "-10": {
+          "ref_cer": 32.20739052580173,
+          "delta": 2.2057626566824027,
+          "ci_lo": 1.4142818513187942,
+          "ci_hi": 3.0070508770247404
+        }
+      }
+    },
+    "R5": {
+      "arm": "rohan_avsr_3448_static",
+      "variant": "M",
+      "force_gate": [
+        0.5,
+        0.5
+      ],
+      "snr": -10,
+      "cer_forced": 33.70503011557871,
+      "cer_ref": 32.850398827934235,
+      "delta": 0.854631287644473,
+      "ci_lo": 0.2598562836837997,
+      "ci_hi": 1.4586845584085495,
+      "boot_median": 0.8576190555490794,
+      "verdict": "worse",
+      "gap_to_vsr_closed": -0.13167623597585376,
+      "better_worse_tie": [
+        140,
+        167,
+        93
+      ],
+      "delta_by_ref_snr": {
+        "999999": {
+          "ref_cer": 3.1336480546964025,
+          "delta": 30.571382060882307,
+          "ci_lo": 29.59280184182519,
+          "ci_hi": 31.564930560810964
+        },
+        "20": {
+          "ref_cer": 5.461500895328015,
+          "delta": 28.243529220250693,
+          "ci_lo": 27.282458719331125,
+          "ci_hi": 29.209660221172552
+        },
+        "15": {
+          "ref_cer": 8.000976721471593,
+          "delta": 25.704053394107113,
+          "ci_lo": 24.742695630881126,
+          "ci_hi": 26.686951229537026
+        },
+        "10": {
+          "ref_cer": 10.63812469477454,
+          "delta": 23.06690542080417,
+          "ci_lo": 22.11623488166733,
+          "ci_hi": 24.051898215522403
+        },
+        "5": {
+          "ref_cer": 15.399641868793749,
+          "delta": 18.305388246784958,
+          "ci_lo": 17.349205652148843,
+          "ci_hi": 19.25455981900233
+        },
+        "0": {
+          "ref_cer": 23.188995604753377,
+          "delta": 10.516034510825332,
+          "ci_lo": 9.700725539091648,
+          "ci_hi": 11.371718447843788
+        },
+        "-5": {
+          "ref_cer": 30.107439361875304,
+          "delta": 3.597590753703404,
+          "ci_lo": 2.9430845169227013,
+          "ci_hi": 4.280319413451361
+        },
+        "-10": {
+          "ref_cer": 32.850398827934235,
+          "delta": 0.854631287644473,
+          "ci_lo": 0.2598562836837997,
+          "ci_hi": 1.4586845584085495
+        }
+      }
+    },
+    "R6": {
+      "arm": "rohan_avsr_3448_gated",
+      "variant": "M",
+      "force_gate": [
+        0.5,
+        0.5
+      ],
+      "snr": -10,
+      "cer_forced": 34.47826794725704,
+      "cer_ref": 32.20739052580173,
+      "delta": 2.2708774214553102,
+      "ci_lo": 1.6502388004654502,
+      "ci_hi": 2.874766547448282,
+      "boot_median": 2.275336184284604,
+      "verdict": "worse",
+      "gap_to_vsr_closed": -0.3883574068526838,
+      "better_worse_tie": [
+        97,
+        206,
+        97
+      ],
+      "delta_by_ref_snr": {
+        "999999": {
+          "ref_cer": 3.524336643333876,
+          "delta": 30.953931303923163,
+          "ci_lo": 29.970650467749472,
+          "ci_hi": 31.923418279584588
+        },
+        "20": {
+          "ref_cer": 5.363828748168647,
+          "delta": 29.11443919908839,
+          "ci_lo": 28.113259988838404,
+          "ci_hi": 30.085196879358204
+        },
+        "15": {
+          "ref_cer": 7.235878235389874,
+          "delta": 27.242389711867162,
+          "ci_lo": 26.265198298085465,
+          "ci_hi": 28.184447570528242
+        },
+        "10": {
+          "ref_cer": 10.402083672472733,
+          "delta": 24.076184274784303,
+          "ci_lo": 23.098903731384944,
+          "ci_hi": 25.032546261760395
+        },
+        "5": {
+          "ref_cer": 16.303109230017906,
+          "delta": 18.175158717239132,
+          "ci_lo": 17.255043675528608,
+          "ci_hi": 19.096948972817376
+        },
+        "0": {
+          "ref_cer": 24.108741657170764,
+          "delta": 10.369526290086274,
+          "ci_lo": 9.533548659868663,
+          "ci_hi": 11.17935780724734
+        },
+        "-5": {
+          "ref_cer": 30.131857398665147,
+          "delta": 4.346410548591891,
+          "ci_lo": 3.663839107258221,
+          "ci_hi": 5.012227613597392
+        },
+        "-10": {
+          "ref_cer": 32.20739052580173,
+          "delta": 2.2708774214553102,
+          "ci_lo": 1.6502388004654502,
+          "ci_hi": 2.874766547448282
+        }
+      }
+    }
+  },
+  "observed": [
+    "worse",
+    "worse",
+    "no clear change"
+  ],
+  "reading": "Either the \u221210 dB audio still carries useful information, or zeroed audio is unfamiliar input. Variant M helps separate the two. Do not describe this as \u201cleaning on audio\u201d.",
+  "variant_m": {
+    "R5": {
+      "arm": "rohan_avsr_3448_static",
+      "A": "worse",
+      "M": "worse",
+      "reading": "A and M both worse: consistent with the \u221210 dB audio still carrying useful information."
+    },
+    "R6": {
+      "arm": "rohan_avsr_3448_gated",
+      "A": "worse",
+      "M": "worse",
+      "reading": "A and M both worse: consistent with the \u221210 dB audio still carrying useful information."
+    }
+  }
+}

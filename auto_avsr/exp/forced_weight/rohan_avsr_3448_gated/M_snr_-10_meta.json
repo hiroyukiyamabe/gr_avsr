@@ -1,0 +1,50 @@
+{
+  "arm": "rohan_avsr_3448_gated",
+  "forced_variant": "M",
+  "force_gate": [
+    0.5,
+    0.5
+  ],
+  "force_audio_feat": "C:\\Users\\Hiroyuki\\gr_avsr\\auto_avsr\\exp\\forced_weight\\rohan_avsr_3448_gated\\audio_feat_mean.pt",
+  "force_audio_feat_sha256": "4ea3c12923f6b715def26d7aa33350342bcb10a94ac7292feed40493318a966d",
+  "force_audio_feat_checkpoint_sha256": "6f0291cb75c16ddd7c66f61fd0c3c4e2c1a558ad857924740de81f9c7ee8ed02",
+  "force_audio_feat_n_utterances": 3800,
+  "force_audio_feat_smoke": false,
+  "note": "gate_w_audio columns are the gate's own output before the override; the decoder saw force_gate",
+  "smoke": false,
+  "snr_target": -10,
+  "noise_filename": "C:\\Users\\Hiroyuki\\gr_avsr\\noise_datasets\\white_16k.wav",
+  "noise_sha256": "b031f778cc3b1f7b5617ae21718ec0e950006e77731407b6d8597163055a0e50",
+  "noise_seed": 0,
+  "pretrained_model_path": "C:\\Users\\Hiroyuki\\gr_avsr\\auto_avsr\\exp\\rohan_avsr_3448_gated\\model_avg_10.pth",
+  "checkpoint_sha256": "6f0291cb75c16ddd7c66f61fd0c3c4e2c1a558ad857924740de81f9c7ee8ed02",
+  "fusion_gate_freeze": false,
+  "dataset_root": "C:/Users/Hiroyuki/gr_avsr/datasets/rohan_preprocessed_fixed",
+  "test_file": "rohan_test_transcript_lengths.csv",
+  "n_utterances": 400,
+  "limit_test_batches": null,
+  "cer_logged": 0.34478268027305603,
+  "gate_w_audio_logged_forced": 0.5,
+  "gate_w_audio_own_from_rows": 0.47028242309537865,
+  "cer_from_rows": 0.3447826794725704,
+  "edit_distance_total": 4236,
+  "ref_chars_total": 12286,
+  "frames_total": 67713,
+  "trace_utterances": [
+    "ROHAN4600_2664",
+    "ROHAN4600_2549",
+    "ROHAN4600_4174",
+    "ROHAN4600_4519",
+    "ROHAN4600_2086",
+    "ROHAN4600_3717",
+    "ROHAN4600_3506",
+    "ROHAN4600_3191"
+  ],
+  "eval_log_dir": "C:\\Users\\Hiroyuki\\gr_avsr\\auto_avsr\\lightning_logs\\version_95",
+  "git": {
+    "head": "33e6e5f0e2f15dc99da70e5f8dbe680d39d92ad8",
+    "dirty": false,
+    "dirty_paths": []
+  },
+  "finished": "2026-12-25T00:04:15"
+}

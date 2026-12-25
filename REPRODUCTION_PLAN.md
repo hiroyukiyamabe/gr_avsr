@@ -786,6 +786,70 @@ foreach ($snr in 999999, 10, 5) {
         `eval_sweep.py` row, because the integrity checks compare the placebo against them.
       - Still open: Decision 3 (training-augmentation spec, Hiro writes it into CLAUDE.md) and
         Decision 4 (PDF history purge, blocks nothing).
+- [x] Forced-weight test (2026-12-24, inference only; CLAUDE.md §5.3, `forced_weight_handover.md`).
+      - Pre-registration and analysis were committed before any run: §5.3 and
+        `analyze_forced_weight.py` in `212a7df`, the corrected readings and M approval in
+        `71e4704`, the R5/R6 command block in `33e6e5f`.
+      - All runs used a clean tree at `33e6e5f`.
+      - Smoke tests 1–6 ran from the session scratchpad and all passed (reported in chat).
+      ```powershell
+      # from auto_avsr\, venv active
+      $env:PYTHONIOENCODING = "utf-8"
+      New-Item -ItemType Directory -Force exp\forced_weight | Out-Null
+      $log = "exp\forced_weight\forced_weight.log"
+      # exp name, gate freeze, variant, w_video, w_audio, SNR
+      $runs = @(
+        @("rohan_avsr_3448_static", "true",  "A", "0.5", "0.0", "-10"),
+        @("rohan_avsr_3448_gated",  "false", "A", "0.5", "0.0", "-10"),
+        @("rohan_avsr_3448_gated",  "false", "B", "1.0", "0.0", "-10"),
+        @("rohan_avsr_3448_gated",  "false", "A", "0.5", "0.0", "999999")
+      )
+      foreach ($r in $runs) {
+        $exp, $frz, $var, $wv, $wa, $snr = $r
+        "=== $(Get-Date -Format s) $exp $var snr=$snr ===" | Out-File -Append -Encoding utf8 $log
+        python eval_forced_weight.py +experiment=rohan_avsr_fixed exp_dir=exp exp_name=$exp `
+          pretrained_model_path=exp/$exp/model_avg_10.pth transfer_frontend=false `
+          model.audiovisual_backbone.fusion_gate_freeze=$frz +data.num_workers=2 `
+          decode.snr_target=$snr decode.noise_seed=0 `
+          decode.noise_filename=../noise_datasets/white_16k.wav `
+          "decode.force_gate=[$wv,$wa]" +forced_variant=$var *>> $log
+        "=== exit $LASTEXITCODE ===" | Out-File -Append -Encoding utf8 $log
+      }
+      # R5, R6 (same session, so $log is set): train-split audio-feature mean, then variant M
+      foreach ($a in @(@("rohan_avsr_3448_static","true"), @("rohan_avsr_3448_gated","false"))) {
+        $exp, $frz = $a
+        $common = @("+experiment=rohan_avsr_fixed", "exp_dir=exp", "exp_name=$exp",
+          "pretrained_model_path=exp/$exp/model_avg_10.pth", "transfer_frontend=false",
+          "model.audiovisual_backbone.fusion_gate_freeze=$frz", "+data.num_workers=2")
+        "=== $(Get-Date -Format s) $exp M ===" | Out-File -Append -Encoding utf8 $log
+        python compute_audio_feat_mean.py @common *>> $log
+        "=== mean exit $LASTEXITCODE ===" | Out-File -Append -Encoding utf8 $log
+        python eval_forced_weight.py @common decode.snr_target=-10 decode.noise_seed=0 `
+          decode.noise_filename=../noise_datasets/white_16k.wav "decode.force_gate=[0.5,0.5]" `
+          +forced_variant=M "decode.force_audio_feat=exp/forced_weight/$exp/audio_feat_mean.pt" *>> $log
+        "=== eval exit $LASTEXITCODE ===" | Out-File -Append -Encoding utf8 $log
+      }
+      python analyze_forced_weight.py --dir exp/forced_weight
+      ```
+      - **Exit codes:** all 6 evals and both mean passes exited with code 0. The run took about
+        1 h 40 min (22:24 to 00:04).
+      - **Eval logs:** R1 static A −10 → `lightning_logs/version_90`; R2 gated A −10 → `version_91`;
+        R3 gated B −10 → `version_92`; R4 gated A clean → `version_93`; R5 static M −10 →
+        `version_94`; R6 gated M −10 → `version_95`.
+      - **Means:** 3,800 utterances and 636,701 frames each.
+      - **Checks:** every `hparams.yaml` and `_meta.json` was checked against the run table, and the
+        runs differ only in the intended keys. All 120 analysis integrity checks passed, including
+        R4 = R2 on every utterance and the static gate reading 0.5.
+      - **Result:** Δ CER vs each arm's §2.3 −10 dB run:
+        - R1: +32.73 [+30.21, +35.41], worse
+        - R2: +2.21 [+1.41, +3.01], worse
+        - R3: +0.02 [−0.57, +0.61], no clear change
+        - R5: +0.85 [+0.26, +1.46], worse
+        - R6: +2.27 [+1.65, +2.87], worse
+      - **Reading:** the "worse / worse" row. Variant M is worse in both arms. Full table and the
+        list of divergences: RESULTS.md §2.6.
+      - **Next:** Decision 3 (training-augmentation spec) was waiting for this result. Nothing
+        starts until Hiro decides.
 - [ ] Write up: reproduction table + static-vs-gated comparison
 
 ---
